@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1021" />
+  <meta name="description" content="TRAP QUEST — Trust no platform. Expect every trap. An original 2D pixel-art precision trap platformer across 5 worlds and 20 levels." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>TRAP QUEST — Trust No Platform</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/main.css" />
+  <link rel="stylesheet" href="./css/menu.css" />
+  <link rel="stylesheet" href="./css/controls.css" />
+</head>
+<body>
+  <div id="app" class="app-root" data-state="menu">
+    <!-- Fullscreen Game Canvas -->
+    <canvas id="game-canvas" aria-label="TRAP QUEST game canvas"></canvas>
+
+    <!-- In-game HUD -->
+    <header id="hud" class="hud hidden" aria-label="Game status">
+      <div class="hud-left">
+        <div class="hud-chip" id="hud-level" title="Current level">
+          <span class="chip-label">STAGE</span>
+          <span class="chip-value" id="hud-level-text">1-1</span>
+        </div>
+        <div class="hud-chip" id="hud-lives-wrap" title="Remaining hearts">
+          <span class="chip-label">HP</span>
+          <span class="chip-value hearts" id="hud-lives"></span>
+        </div>
+        <div class="hud-chip" id="hud-deaths-wrap" title="Deaths">
+          <span class="chip-label">KO</span>
+          <span class="chip-value" id="hud-deaths">0</span>
+        </div>
+        <div class="hud-chip relic-chip" id="hud-relics" title="Relics collected">
+          <span class="relic-dot"></span>
+          <span class="chip-value" id="hud-relics-text">0/3</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="hud-chip timer-chip" title="Level timer">
+          <span class="chip-value" id="hud-timer">00:00.0</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-hud-restart" class="hud-btn" type="button" aria-label="Restart level (R)" title="Restart (R)">
+          <span class="btn-glyph">↻</span>
+        </button>
+        <button id="btn-hud-mute" class="hud-btn" type="button" aria-label="Toggle sound" title="Toggle Audio">
+          <span class="btn-glyph" id="hud-mute-glyph">♪</span>
+        </button>
+        <button id="btn-hud-pause" class="hud-btn" type="button" aria-label="Pause game (Escape)" title="Pause (Esc)">
+          <span class="btn-glyph">❚❚</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Level Banner Toast -->
+    <div id="level-banner" class="level-banner hidden" aria-live="polite">
+      <div class="banner-world" id="banner-world">WORLD 1 · MYSTERY FOREST</div>
+      <div class="banner-title" id="banner-title">1-1 · FIRST STEPS</div>
+      <div class="banner-sub" id="banner-sub">TRUST NO PLATFORM</div>
+    </div>
+
+    <!-- Checkpoint / Quip Toast -->
+    <div id="game-toast" class="game-toast hidden" aria-live="polite"></div>
+
+    <!-- Touch Controls (Mobile & optional desktop toggle) -->
+    <div id="touch-controls" class="touch-controls hidden" aria-label="Touch controls">
+      <div class="touch-cluster touch-left-cluster">
+        <button id="touch-left" class="touch-btn touch-dir" type="button" aria-label="Move Left">◀</button>
+        <button id="touch-right" class="touch-btn touch-dir" type="button" aria-label="Move Right">▶</button>
+      </div>
+      <div class="touch-cluster touch-right-cluster">
+        <button id="touch-jump" class="touch-btn touch-jump" type="button" aria-label="Jump">▲<span>JUMP</span></button>
+      </div>
+    </div>
+
+    <!-- Screen Overlays -->
+    <main id="ui-layer" class="ui-layer">
+      <!-- MAIN MENU -->
+      <section id="screen-menu" class="screen screen-menu active" aria-label="Main menu">
+        <div class="menu-panel">
+          <div class="logo-wrap">
+            <div class="logo-badge">★ 5 WORLDS · 20 STAGES ★</div>
+            <h1 class="game-logo" aria-label="TRAP QUEST">
+              <span class="logo-trap">TRAP</span>
+              <span class="logo-quest">QUEST</span>
+            </h1>
+            <p class="game-tagline">TRUST NO PLATFORM. EXPECT EVERY TRAP.</p>
+          </div>
+
+          <nav class="menu-nav" aria-label="Primary actions">
+            <button id="btn-play" class="pixel-btn btn-primary" type="button" data-menu-item>
+              <span class="btn-arrow">►</span> <span id="btn-play-label">PLAY</span>
+            </button>
+            <button id="btn-levels" class="pixel-btn btn-secondary" type="button" data-menu-item>
+              LEVEL SELECT
+            </button>
+            <div class="menu-row">
+              <button id="btn-howto" class="pixel-btn btn-ghost" type="button" data-menu-item>
+                HOW TO PLAY
+              </button>
+              <button id="btn-settings" class="pixel-btn btn-ghost" type="button" data-menu-item>
+                SETTINGS
+              </button>
+            </div>
+            <button id="btn-credits" class="pixel-btn btn-ghost btn-sm" type="button" data-menu-item>
+              CREDITS
+            </button>
+          </nav>
+
+          <div class="menu-footer">
+            <span id="menu-stats">CLEARED: 0/20 · RELICS: 0/60</span>
+            <span class="menu-hint">A/D MOVE · SPACE JUMP · ESC PAUSE</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEVEL SELECT -->
+      <section id="screen-levels" class="screen modal-screen hidden" aria-label="Level Select">
+        <div class="modal-card modal-wide">
+          <div class="modal-header">
+            <h2>LEVEL SELECT</h2>
+            <button class="pixel-btn btn-close" type="button" data-close="levels" aria-label="Back to menu">✕</button>
+          </div>
+          <div id="world-tabs" class="world-tabs" role="tablist" aria-label="Worlds"></div>
+          <div id="world-desc" class="world-desc"></div>
+          <div id="level-grid" class="level-grid" role="region" aria-label="Stages"></div>
+          <div class="modal-footer">
+            <span id="levels-progress">0 / 20 STAGES CLEARED</span>
+            <button class="pixel-btn btn-ghost btn-sm" type="button" data-close="levels">BACK</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="screen-settings" class="screen modal-screen hidden" aria-label="Settings">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2>SETTINGS</h2>
+            <button class="pixel-btn btn-close" type="button" data-close="settings" aria-label="Close settings">✕</button>
+          </div>
+          <div class="settings-list">
+            <label class="setting-row">
+              <span>MASTER VOLUME</span>
+              <div class="setting-control">
+                <input id="opt-master" type="range" min="0" max="100" step="5" value="70" />
+                <span id="opt-master-val" class="setting-val">70%</span>
+              </div>
+            </label>
+            <label class="setting-row">
+              <span>MUSIC VOLUME</span>
+              <div class="setting-control">
+                <input id="opt-music" type="range" min="0" max="100" step="5" value="55" />
+                <span id="opt-music-val" class="setting-val">55%</span>
+              </div>
+            </label>
+            <label class="setting-row">
+              <span>SFX VOLUME</span>
+              <div class="setting-control">
+                <input id="opt-sfx" type="range" min="0" max="100" step="5" value="80" />
+                <span id="opt-sfx-val" class="setting-val">80%</span>
+              </div>
+            </label>
+            <div class="setting-row">
+              <span>MUTE AUDIO</span>
+              <button id="opt-mute" class="toggle-btn" type="button" aria-pressed="false">OFF</button>
+            </div>
+            <div class="setting-row">
+              <span>REDUCED MOTION</span>
+              <button id="opt-motion" class="toggle-btn" type="button" aria-pressed="false">OFF</button>
+            </div>
+            <div class="setting-row">
+              <span>GAME MODE</span>
+              <button id="opt-mode" class="toggle-btn" type="button" aria-pressed="false">HEARTS (5 HP)</button>
+            </div>
+            <div class="setting-row">
+              <span>TOUCH CONTROLS</span>
+              <button id="opt-touch" class="toggle-btn" type="button" aria-pressed="false">AUTO</button>
+            </div>
+            <div class="setting-row">
+              <span>SHOW FPS / DEBUG</span>
+              <button id="opt-fps" class="toggle-btn" type="button" aria-pressed="false">OFF</button>
+            </div>
+            <div class="setting-divider"></div>
+            <div class="setting-row">
+              <span>RESET PROGRESS</span>
+              <button id="btn-reset-save" class="pixel-btn btn-danger btn-sm" type="button">CLEAR SAVE</button>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <span id="settings-saved-note">SETTINGS AUTO-SAVED</span>
+            <button class="pixel-btn btn-primary btn-sm" type="button" data-close="settings">DONE</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOW TO PLAY -->
+      <section id="screen-howto" class="screen modal-screen hidden" aria-label="How to play">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2>HOW TO PLAY</h2>
+            <button class="pixel-btn btn-close" type="button" data-close="howto" aria-label="Close how to play">✕</button>
+          </div>
+          <div class="howto-content">
+            <div class="howto-grid">
+              <div class="howto-box">
+                <h3>CONTROLS</h3>
+                <ul>
+                  <li><kbd>A</kbd> / <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> — Run</li>
+                  <li><kbd>W</kbd> / <kbd>↑</kbd> / <kbd>SPACE</kbd> — Jump (hold longer = higher)</li>
+                  <li><kbd>R</kbd> — Instant Restart</li>
+                  <li><kbd>ESC</kbd> / <kbd>P</kbd> — Pause Menu</li>
+                  <li><kbd>M</kbd> — Mute Audio</li>
+                </ul>
+              </div>
+              <div class="howto-box">
+                <h3>TIPS</h3>
+                <ul>
+                  <li>Watch for subtle cracks, glints, and twitching tiles.</li>
+                  <li>Touch glowing lanterns to save a checkpoint.</li>
+                  <li>Grab the 3 emerald relics for full mastery!</li>
+                  <li>Some exit portals are sneaky — stay sharp!</li>
+                  <li>Coyote time &amp; jump buffering keep leaps fair.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="howto-traps">
+              <h3>TRAP FIELD GUIDE</h3>
+              <div class="trap-legend">
+                <span class="trap-pill"><i class="swatch sw-spike"></i> Hidden Spikes</span>
+                <span class="trap-pill"><i class="swatch sw-crumble"></i> Crumbling Floor</span>
+                <span class="trap-pill"><i class="swatch sw-fall"></i> Falling Block</span>
+                <span class="trap-pill"><i class="swatch sw-crush"></i> Collapsing Ceiling</span>
+                <span class="trap-pill"><i class="swatch sw-saw"></i> Patrol Saw</span>
+                <span class="trap-pill"><i class="swatch sw-laser"></i> Timed Laser</span>
+                <span class="trap-pill"><i class="swatch sw-fake"></i> Fake Floor / Portal</span>
+                <span class="trap-pill"><i class="swatch sw-spring"></i> Bounce Pad</span>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <span>MOBILE: USE ON-SCREEN ARROWS &amp; JUMP</span>
+            <button class="pixel-btn btn-primary btn-sm" type="button" data-close="howto">GOT IT</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CREDITS -->
+      <section id="screen-credits" class="screen modal-screen hidden" aria-label="Credits">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2>CREDITS</h2>
+            <button class="pixel-btn btn-close" type="button" data-close="credits" aria-label="Close credits">✕</button>
+          </div>
+          <div class="credits-content">
+            <h3 class="credits-logo">TRAP QUEST</h3>
+            <p class="credits-sub">An original 2D pixel-art precision trap platformer</p>
+            <div class="credits-block">
+              <p><strong>Design, Code, Pixel Art &amp; Audio:</strong> Original procedural creation crafted for TRAP QUEST.</p>
+              <p><strong>Hero:</strong> Pip, the Lantern Scout — custom pixel-art animation set.</p>
+              <p><strong>Audio Engine:</strong> Real-time Web Audio API synthesizer with original per-world themes &amp; SFX.</p>
+              <p><strong>Typography:</strong> Press Start 2P &amp; VT323 (Google Fonts, SIL Open Font License), with monospace pixel fallbacks.</p>
+              <p><strong>Inspiration:</strong> Broadly inspired by the surprise-trap platformer genre; 100% original world, layouts, art, code, and sound.</p>
+            </div>
+            <p class="credits-thanks">Thanks for playing — trust no platform!</p>
+          </div>
+          <div class="modal-footer">
+            <span>v1.0.0 · HTML5 / ES MODULES</span>
+            <button class="pixel-btn btn-primary btn-sm" type="button" data-close="credits">CLOSE</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAUSE -->
+      <section id="screen-pause" class="screen modal-screen hidden" aria-label="Paused">
+        <div class="modal-card modal-compact">
+          <div class="modal-header">
+            <h2>PAUSED</h2>
+          </div>
+          <p class="modal-stage-label" id="pause-stage-label">1-1 · FIRST STEPS</p>
+          <div class="stack-btns">
+            <button id="btn-resume" class="pixel-btn btn-primary" type="button">► RESUME</button>
+            <button id="btn-pause-restart" class="pixel-btn btn-secondary" type="button">↻ RESTART STAGE</button>
+            <button id="btn-pause-settings" class="pixel-btn btn-ghost" type="button">SETTINGS</button>
+            <button id="btn-pause-levels" class="pixel-btn btn-ghost" type="button">LEVEL SELECT</button>
+            <button id="btn-pause-menu" class="pixel-btn btn-danger" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- GAME OVER -->
+      <section id="screen-gameover" class="screen modal-screen hidden" aria-label="Game Over">
+        <div class="modal-card modal-compact">
+          <h2 class="gameover-title">OUT OF HEARTS!</h2>
+          <p class="modal-stage-label" id="gameover-quip">That floor had trust issues.</p>
+          <div class="result-stats">
+            <div><span>STAGE</span><strong id="go-stage">1-1</strong></div>
+            <div><span>DEATHS</span><strong id="go-deaths">5</strong></div>
+            <div><span>TIME</span><strong id="go-time">00:00.0</strong></div>
+          </div>
+          <div class="stack-btns">
+            <button id="btn-go-checkpoint" class="pixel-btn btn-primary" type="button">► RETRY CHECKPOINT</button>
+            <button id="btn-go-restart" class="pixel-btn btn-secondary" type="button">↻ RESTART STAGE</button>
+            <button id="btn-go-menu" class="pixel-btn btn-ghost" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEVEL COMPLETE / VICTORY -->
+      <section id="screen-victory" class="screen modal-screen hidden" aria-label="Stage Clear">
+        <div class="modal-card modal-compact">
+          <div class="victory-badge" id="victory-badge">STAGE CLEAR!</div>
+          <h2 class="victory-title" id="victory-title">1-1 COMPLETE</h2>
+          <p class="victory-sub" id="victory-sub">New best time!</p>
+          <div class="result-stats">
+            <div><span>TIME</span><strong id="vic-time">00:00.0</strong></div>
+            <div><span>BEST</span><strong id="vic-best">00:00.0</strong></div>
+            <div><span>DEATHS</span><strong id="vic-deaths">0</strong></div>
+            <div><span>RELICS</span><strong id="vic-relics">0/3</strong></div>
+          </div>
+          <div class="stack-btns">
+            <button id="btn-vic-next" class="pixel-btn btn-primary" type="button">► NEXT STAGE</button>
+            <button id="btn-vic-replay" class="pixel-btn btn-secondary" type="button">↻ REPLAY</button>
+            <button id="btn-vic-levels" class="pixel-btn btn-ghost" type="button">LEVEL SELECT</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- FINAL GAME VICTORY -->
+      <section id="screen-grand-victory" class="screen modal-screen hidden" aria-label="Campaign Complete">
+        <div class="modal-card">
+          <div class="victory-badge grand">★ MASTER OF TRAPS ★</div>
+          <h2 class="victory-title">QUEST COMPLETE!</h2>
+          <p class="victory-sub">You conquered all 5 worlds and outsmarted every sneaky trap in TRAP QUEST!</p>
+          <div class="result-stats">
+            <div><span>STAGES</span><strong id="gv-stages">20/20</strong></div>
+            <div><span>RELICS</span><strong id="gv-relics">0/60</strong></div>
+            <div><span>TOTAL KO</span><strong id="gv-deaths">0</strong></div>
+            <div><span>TOTAL TIME</span><strong id="gv-time">00:00</strong></div>
+          </div>
+          <div class="stack-btns">
+            <button id="btn-gv-levels" class="pixel-btn btn-primary" type="button">LEVEL SELECT</button>
+            <button id="btn-gv-menu" class="pixel-btn btn-ghost" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Portrait Orientation Soft Tip (non-blocking) -->
+    <div id="debug-fps" class="debug-fps hidden">60 FPS</div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

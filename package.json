@@ -1,0 +1,11 @@
+{
+  "name": "trap-quest",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TRAP QUEST — An original 2D pixel-art precision trap platformer across 5 worlds and 20 stages.",
+  "scripts": {
+    "start": "node server.js",
+    "verify": "node tests/verify.js"
+  }
+}
